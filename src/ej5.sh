@@ -35,7 +35,7 @@ then
     echo "Downloading PROSITE..."
     wget https://ftp.expasy.org/databases/prosite/prosite.dat
     wget https://ftp.expasy.org/databases/prosite/prosite.doc
-    mkdir prosite
+    mkdir -p prosite
     mv prosite.dat prosite
     mv prosite.doc prosite
 fi
