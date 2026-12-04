@@ -1,79 +1,83 @@
 # TP-Bioinformatica
-Scripts para resolver ejercicios del TP de Introducción a la Bioinformática (ITBA)
 
-## Install
-### Prerequisites
-- You need Python 3
-- You need EMBOSS in your computer
-- To create a python virtual environment in your computer you need to have `virtualenv`.
-- You need [BLAST+](https://www.ncbi.nlm.nih.gov/books/NBK279690/) in the `blast/` folder (also for remote BLAST)
+Scripts that solve the exercises of the assignment for Introducción a la Bioinformática (ITBA, first semester of 2022).
+The pipeline starts from the GenBank record of the human OPN1SW mRNA (`NM_001385125`): it translates it to a protein,
+runs BLAST against Swissprot, aligns sequences, filters BLAST hits by organism and fetches their FASTA files, and finds
+PROSITE motifs and ORFs with EMBOSS.
+
+Authors: Agustín Roca ([@AgustinRoca](https://github.com/AgustinRoca)) and Franco Navarro
+([@navfran98](https://github.com/navfran98)).
+
+**Status:** finished coursework, not maintained.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `src/ej1.py` | GenBank -> protein FASTA (longest ORF of the six frames) |
+| `src/ej2.sh` | Protein FASTA -> BLAST XML (local or remote `blastp` against Swissprot) |
+| `src/ej3.py` | Pairwise global alignments of `sequences/fasta/msa_input.fasta` against its first sequence |
+| `src/ej4.py` | Filters BLAST hits by a pattern in their description and downloads each hit's FASTA from NCBI |
+| `src/ej5.sh` | PROSITE motifs with EMBOSS `patmatmotifs` |
+| `src/ej5a.sh` | ORFs with EMBOSS `getorf` |
+| `sequences/genbank/`, `sequences/fasta/` | Inputs |
+| `sequences/results/` | Outputs of a full run, committed for reference |
+
+## Requirements
+
+- Python 3 (tested with 3.12 and 3.13) and `virtualenv`
+- [EMBOSS](https://emboss.sourceforge.net/) (`getorf`, `prosextract`, `patmatmotifs`) for exercise 5, e.g.
+  `apt install emboss`
+- [BLAST+](https://www.ncbi.nlm.nih.gov/books/NBK279690/) in the `blast/` folder for exercise 2 (also for remote BLAST)
+- `wget` and internet access for exercises 2 (remote run or database update), 4 and 5
 
 ### Installing BLAST+
+
 Download the BLAST+ archive for your system from the
 [NCBI FTP](https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and extract it into `blast/`, so that
 `blast/bin/blastp` exists. For example, on Linux:
-```
+
+```bash
 mkdir -p blast/data
 tar -xzf ncbi-blast-*-x64-linux.tar.gz -C blast --strip-components=1
 ```
+
 Local runs of exercise 2 download the Swissprot database into `blast/data` (skip the update with `-s`).
 
-### Creating virtual environment
-You may need to add execution permissions to `initVenv.sh`. Then you run
+### Virtual environment
+
+```bash
+./initVenv.sh       # creates .env/ and installs requirements.txt
+source openVenv.sh  # activates it
 ```
-./initVenv.sh
-```
-This will build the virtual environment with every dependency needed for this project
 
 ## Run
-To run the project you need to start the virtual environment. You can do this with the following command
-```
-source openVenv.sh
-```
 
-### Run all exercises together
-With `make` you can run all 5 exercises one after the other linking inputs and outputs as the exercises intended. 
-- `make all` to run all exercises, downloading PROSITE and local BLAST updating Swissprot. 
-- `make all remote` to run all exercises, downloading PROSITE and using remote BLAST
-- `make all no_update` to run all exercises, using local BLAST
-- `make all remote no_update` to run all exercises, using remote BLAST
+### All exercises
 
-### Help
-Every single of the following exercises have a `-h` option that prints a help tooltip
+`make` runs the five exercises in order, feeding each one's output to the next:
 
-### Exercise 1
-```
-python src/ej1.py [-i GENBANK_FILE] [-o FASTA_FILE] 
-```
+- `make all`: downloads PROSITE and runs BLAST locally, updating Swissprot
+- `make all remote`: downloads PROSITE and runs BLAST remotely
+- `make all no_update`: local BLAST without updating Swissprot, and no PROSITE download
+- `make all remote no_update`: remote BLAST, no PROSITE download
 
-### Exercise 2
-#### Local Blast
-```
-./src/ej2.sh [-i FASTA_FILE] [-o OUTPUT_BLAST_FILE] [-s]
-```
+Single exercises can be run with `make ej1`, `make ej3`, and so on.
 
-#### Remote Blast
-```
-./src/ej2.sh [-i FASTA_FILE] [-o OUTPUT_BLAST_FILE] [-r]
-```
+### Each exercise
 
-### Exercise 3
-```
+Every script has a `-h` option that prints its help.
+
+```bash
+python src/ej1.py [-i GENBANK_FILE] [-o FASTA_FILE]
+./src/ej2.sh [-i FASTA_FILE] [-o OUTPUT_BLAST_FILE] [-s]   # local BLAST
+./src/ej2.sh [-i FASTA_FILE] [-o OUTPUT_BLAST_FILE] -r     # remote BLAST
 python src/ej3.py [-i FASTA_FILE] [-o MSA_FILE]
-```
-
-### Exercise 4
-```
-python src/ej4.py [-i FASTA_FILE] -p PATTERN [-ob OUTPUT_BLAST_FILE] [-od OUTPUT_FASTA_DIRECTORY] [-N MAX_RESULTS]
-```
-
-### Exercise 5
-#### EMBOSS test
-```
-src/ej5a.sh [-i GENBANK_FILE] [-o OUTPUT_FASTA_FILE]
-```
-
-#### Motifs
-```
+python src/ej4.py [-i BLAST_FILE] -p PATTERN [-ob OUTPUT_BLAST_FILE] [-od OUTPUT_FASTA_DIRECTORY] [-N MAX_RESULTS]
+./src/ej5a.sh [-i GENBANK_FILE] [-o OUTPUT_FASTA_FILE]
 ./src/ej5.sh [-i FASTA_FILE] [-o OUTPUT_MOTIFS_FILE] [-s]
 ```
+
+## License
+
+[MIT](LICENSE)
