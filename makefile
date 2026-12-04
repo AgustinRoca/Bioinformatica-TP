@@ -23,14 +23,14 @@ else
 	$(eval NO_UPDATE := false)
 endif
 
-	@if [ ${NO_UPDATE} == true ] ; then \
-		if [ ${REMOTE} == true ] ; then \
+	@if [ "${NO_UPDATE}" = true ] ; then \
+		if [ "${REMOTE}" = true ] ; then \
 			make all_remote_no_update; \
 		else \
 			make all_no_update; \
 		fi \
 	else \
-		if [ ${REMOTE} == true ]; \
+		if [ "${REMOTE}" = true ]; \
 		then \
 			make all_remote; \
 		else \
