@@ -76,7 +76,7 @@ ej4: src/ej4.py $(BLAST_FILE)
 ej5: src/ej5.sh src/ej5a.sh $(PROTEIN_FASTA_FILE)
 	@echo "Running ej5"
 	@./src/ej5.sh -i $(PROTEIN_FASTA_FILE) -o $(MOTIFS_FILE)
-	@./src/ej5a.sh i $(GEN_GB_FILE) -o $(EMBOSS_FASTA_FILE)
+	@./src/ej5a.sh -i $(GEN_GB_FILE) -o $(EMBOSS_FASTA_FILE)
 
 ej5_no_update: src/ej5.sh src/ej5a.sh $(PROTEIN_FASTA_FILE)
 	@echo "Running ej5 no update"

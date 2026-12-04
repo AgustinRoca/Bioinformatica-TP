@@ -6,6 +6,17 @@ Scripts para resolver ejercicios del TP de Introducción a la Bioinformática (I
 - You need Python 3
 - You need EMBOSS in your computer
 - To create a python virtual environment in your computer you need to have `virtualenv`.
+- You need [BLAST+](https://www.ncbi.nlm.nih.gov/books/NBK279690/) in the `blast/` folder (also for remote BLAST)
+
+### Installing BLAST+
+Download the BLAST+ archive for your system from the
+[NCBI FTP](https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and extract it into `blast/`, so that
+`blast/bin/blastp` exists. For example, on Linux:
+```
+mkdir -p blast/data
+tar -xzf ncbi-blast-*-x64-linux.tar.gz -C blast --strip-components=1
+```
+Local runs of exercise 2 download the Swissprot database into `blast/data` (skip the update with `-s`).
 
 ### Creating virtual environment
 You may need to add execution permissions to `initVenv.sh`. Then you run

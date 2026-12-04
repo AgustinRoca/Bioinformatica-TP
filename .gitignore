@@ -1,4 +1,5 @@
 .env
 .DS_Store
-blast/data/*
+# BLAST+ binaries and the Swissprot database are downloaded locally (see README)
+blast/
 prosite/*
