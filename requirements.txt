@@ -1,1 +1,2 @@
-biopython
+biopython==1.88
+numpy==2.5.5
