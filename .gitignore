@@ -3,3 +3,5 @@
 # BLAST+ binaries and the Swissprot database are downloaded locally (see README)
 blast/
 prosite/*
+__pycache__/
+*.pyc
