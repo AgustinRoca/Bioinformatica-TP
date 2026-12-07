@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 Help()
 {
@@ -17,27 +18,37 @@ Help()
 input="sequences/results/protein.fasta"
 output="sequences/results/motifs.patmatmotifs"
 download=true
-while getopts ":h i: o: :s" flag
+while getopts ":hi:o:s" flag
 do
     case "${flag}" in
         h)
             Help
-            exit;;
+            exit 0;;
         i) input=${OPTARG};;
         o) output=${OPTARG};;
         s) download=false;;
-        
+        :)
+            echo "Option -${OPTARG} needs an argument" >&2
+            Help >&2
+            exit 2;;
+        *)
+            echo "Unknown option -${OPTARG}" >&2
+            Help >&2
+            exit 2;;
     esac
 done
 
 if $download
 then
     echo "Downloading PROSITE..."
-    wget https://ftp.expasy.org/databases/prosite/prosite.dat
-    wget https://ftp.expasy.org/databases/prosite/prosite.doc
     mkdir -p prosite
-    mv prosite.dat prosite
-    mv prosite.doc prosite
+    for file in prosite.dat prosite.doc
+    do
+        # Download to a temporary name, so a failed download doesn't replace a good file
+        wget -O "prosite/$file.part" "https://ftp.expasy.org/databases/prosite/$file"
+        mv "prosite/$file.part" "prosite/$file"
+    done
 fi
+# prosextract writes its index into EMBOSS's data folder: with a system-wide EMBOSS it may need to run as root
 prosextract prosite
-patmatmotifs -sequence $input -outfile $output
+patmatmotifs -sequence "$input" -outfile "$output"

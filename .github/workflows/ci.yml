@@ -14,9 +14,26 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt pytest
       - name: Check shell scripts
         run: for f in src/*.sh initVenv.sh openVenv.sh; do bash -n "$f"; done
+      - name: Scripts stop when a step fails
+        run: |
+          # There's no BLAST+ or EMBOSS here, so every script must fail
+          for script in "src/ej2.sh -s" "src/ej2.sh -r" "src/ej5.sh -s" "src/ej5a.sh"; do
+            if ./$script; then echo "$script should have failed"; exit 1; fi
+          done
+          status=0; ./src/ej2.sh -x || status=$?; test "$status" -eq 2
+      - name: Check the makefile's variants
+        run: |
+          steps() { make -n "$@" | grep -o 'Running [^"]*' | paste -sd, -; }
+          test "$(steps all)" = "Running ej1,Running ej2 local,Running ej3,Running ej4,Running ej5"
+          test "$(steps all remote)" = "Running ej1,Running ej2 remote,Running ej3,Running ej4,Running ej5"
+          test "$(steps all no_update)" = "Running ej1,Running ej2 no update,Running ej3,Running ej4,Running ej5 no update"
+          test "$(steps all remote no_update)" = "Running ej1,Running ej2 remote,Running ej3,Running ej4,Running ej5 no update"
+          if make -n ej6; then echo "an unknown target should fail"; exit 1; fi
+      - name: Tests
+        run: python -m pytest -q
       - name: Run the offline exercises (1 and 3)
         run: make ej1 ej3
       - name: Check the results match the committed ones

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 Help()
 {
@@ -15,15 +16,23 @@ Help()
 
 input="sequences/genbank/NM_001385125.gb"
 output="sequences/results/emboss.fasta"
-while getopts ":h i: o:" flag
+while getopts ":hi:o:" flag
 do
     case "${flag}" in
         h)
             Help
-            exit;;
+            exit 0;;
         i) input=${OPTARG};;
-        o) output=${OPTARG};;        
+        o) output=${OPTARG};;
+        :)
+            echo "Option -${OPTARG} needs an argument" >&2
+            Help >&2
+            exit 2;;
+        *)
+            echo "Unknown option -${OPTARG}" >&2
+            Help >&2
+            exit 2;;
     esac
 done
 
-getorf -sequence $input -outseq $output
+getorf -sequence "$input" -outseq "$output"
